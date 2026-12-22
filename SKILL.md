@@ -3,7 +3,7 @@ name: ab-test-models
 description: >-
   Offer and run an A/B test between two Claude models on a code change in any repo: both build the
   same agreed brief in their own git worktree and branch, then come a side-by-side comparison, the
-  user's verdict, a PR from the winner, an optional cross-review, and a report in ~/issues/ab-tests/.
+  user's verdict, a PR from the winner, an optional cross-review, and a report in a results folder.
   Use this whenever the user starts a feature, bug fix, refactor or performance change ("add X to the
   me page", "fix the cost chart", a GitHub or Jira issue to implement): before any code is written, ask
   whether they want to A/B test it. Also use it for a batch of issues ("let Sonnet and Opus both solve
@@ -16,16 +16,22 @@ description: >-
 
 Two subagents, each on its own model, build the same task from the same brief. Each works in its own
 worktree on its own branch, starting from the same commit. You measure both the same way, the user picks
-a winner, and every test leaves a report in `~/issues/ab-tests/`. Over time those reports show which
+a winner, and every test leaves a report in `<results-root>/`. Over time those reports show which
 model does best on which kind of task. That only holds if every test is fair, starts from complete
 input, and is fully documented, so most of the rules below protect one of those three things.
 
 **If you are a variant or reviewer subagent in an A/B test, ignore this skill and do your task.**
 
-Results live outside the repo, so experiments never end up in a pull request. When the sandbox or any
-other blocker stops a step (writing to `~/issues`, git worktrees, pushing, `gh`, local servers), read
-[references/environment.md](references/environment.md) before working around it. Repo-specific
-setup, checks and ports are in [references/repos.md](references/repos.md).
+**Results root.** Results live outside the repo, so experiments never end up in a pull request. The
+root is the `AB_TESTS_DIR` environment variable, or `~/issues/ab-tests` when it is unset. Resolve it
+once at the start with `echo "${AB_TESTS_DIR:-$HOME/issues/ab-tests}"`; `<results-root>` below means
+that absolute path.
+
+When the sandbox or any other blocker stops a step (writing to `<results-root>`, git worktrees,
+pushing, `gh`, local servers), read [references/environment.md](references/environment.md) before
+working around it. Repo-specific setup, checks and ports are in
+[references/repos.md](references/repos.md), plus the user's private `references/repos.local.md` if it
+exists.
 
 ## 1. Offer it
 
@@ -86,7 +92,7 @@ assumption, and that skews the comparison. Write down the start time of this ste
    unless the user decided on one.
 5. **Agree the checks**: the commands that prove a variant works (build, tests, linters, generated
    files up to date). Take them from the repo's README, AGENTS.md or CI workflow; known sets are in
-   [references/repos.md](references/repos.md).
+   [references/repos.md](references/repos.md) and `references/repos.local.md`.
 6. Show the brief and the checks to the user and get a yes. Write down the end time of this step.
 
 Pick a short kebab-case **slug** (e.g. `cost-over-time`) and the conventional-commit **type** (`feat`,
@@ -98,7 +104,7 @@ want the figure, and record the difference; otherwise write `n/a`, never an esti
 
 ## 3. Set up the results folder and the worktrees
 
-**Results folder:** `~/issues/ab-tests/<repo>/<YYYY-MM-DD>-<slug>/`, where `<repo>` is the repository
+**Results folder:** `<results-root>/<repo>/<YYYY-MM-DD>-<slug>/`, where `<repo>` is the repository
 name (e.g. `ai-hub`). Put `issue.md` there and start `report.md` from
 [assets/report-template.md](assets/report-template.md). Fill in what you know already: traceability
 (repo, issue, base, branches to be), the brief, the checks, the models and how they were chosen, the
@@ -178,7 +184,7 @@ Every test ends with a report, including ones where neither variant wins or the 
    the PR link and takeaways, and the traceability block (repo and remote, issue, PR, both branches
    with their commits, base SHA). Save the PR body as `pr-body.md` beside it. Leave personal data out
    of the report.
-6. **Index:** add a row to `~/issues/ab-tests/README.md`, creating it from
+6. **Index:** add a row to `<results-root>/README.md`, creating it from
    [assets/index-template.md](assets/index-template.md) if it's missing.
 7. **Clean up:** remove the loser's worktree but keep its branch, since the report refers to it, and
    say that it's local only. Keep the winner's worktree until the PR is merged.
@@ -200,7 +206,7 @@ unclear plan) does not separate the models; say so, so it doesn't count against 
 
 ## Reading past results
 
-When the user asks how earlier tests went, read `~/issues/ab-tests/README.md` and the reports'
+When the user asks how earlier tests went, read `<results-root>/README.md` and the reports'
 frontmatter (older reports may sit in a repo's `docs/ab-tests/`). Summarize wins per model and per
 issue type, and the median time and tokens per model. Leave out, or flag, verdicts that a follow-up
 traced to an upstream miss. Point out where the sample is too small to conclude anything; a handful of

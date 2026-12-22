@@ -57,8 +57,8 @@ working directory may differ from yours:
 
 ## Files outside the project
 
-Writing to `~/issues` is usually blocked. Build the folder in the scratchpad at the same relative path,
-give the user one `cp -R <scratchpad>/<folder>/. ~/issues/ab-tests/<…>/` command, then verify it
+Writing to `<results-root>` (outside the project) is usually blocked. Build the folder in the scratchpad at the same relative path,
+give the user one `cp -R <scratchpad>/<folder>/. <results-root>/<…>/` command, then verify it
 landed (`ls`, `grep`).
 
 ## Figures you can't see

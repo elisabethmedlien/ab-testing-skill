@@ -13,11 +13,11 @@ roll-up.
    drawn per issue.
 3. **Run steps 2 to 7 of the skill for one issue at a time.** Grill each issue separately with the
    user; one issue's answers never carry over to the next. Give each issue its own results folder,
-   `~/issues/ab-tests/<repo>/<YYYY-MM-DD>-<slug>/`. At the start of each issue, check the main
+   `<results-root>/<repo>/<YYYY-MM-DD>-<slug>/`. At the start of each issue, check the main
    checkout's branch, `HEAD` and stash list again.
-4. **Write the roll-up** as `~/issues/ab-tests/<repo>/<YYYY-MM-DD>-batch-<name>.md`:
+4. **Write the roll-up** as `<results-root>/<repo>/<YYYY-MM-DD>-batch-<name>.md`:
    - one row per issue: issue and type, PR, plan time, tokens and time per model, checks, verdict;
    - totals per model (tokens, time), and the share of wins;
    - known gaps (figures marked n/a, effort not exposed, verdicts later traced to an upstream miss);
    - takeaways, kept modest: a handful of issues is anecdotes, not a benchmark.
-   Add one index row per issue to `~/issues/ab-tests/README.md`, plus one for the roll-up.
+   Add one index row per issue to `<results-root>/README.md`, plus one for the roll-up.
